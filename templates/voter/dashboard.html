@@ -1,0 +1,44 @@
+{% extends "layouts/base.html" %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col">
+            <h2 class="mb-0">Bienvenido, {{ session.user_name }}</h2>
+        </div>
+    </div>
+    
+    <h3 class="mb-3">Elecciones Disponibles</h3>
+    
+    {% if parties %}
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        {% for party in parties %}
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h4 class="card-title">{{ party.nombre }}</h4>
+                    <p class="card-text">{{ party.descripcion }}</p>
+                    <p class="card-text">
+                        <small class="text-muted">
+                            <strong>Período:</strong> 
+                            {{ party.fecha_inicio.strftime('%d/%m/%Y %H:%M') }} - 
+                            {{ party.fecha_fin.strftime('%d/%m/%Y %H:%M') }}
+                        </small>
+                    </p>
+                </div>
+                <div class="card-footer bg-transparent">
+                    <a href="{{ url_for('voter.vote', party_id=party.id) }}" class="btn btn-primary w-100">
+                        <i class="fas fa-vote-yea me-2"></i>Votar
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle me-2"></i>No hay elecciones disponibles en este momento.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

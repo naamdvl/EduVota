@@ -1,0 +1,73 @@
+{% extends "layouts/base.html" %}
+
+{% block content %}
+<div class="container">
+    <h2>Gestión de Partidos</h2>
+    
+    <div class="card mb-4">
+        <div class="card-header">
+            <h4>Crear Nuevo Partido</h4>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('admin.manage_parties') }}">
+                <div class="form-group">
+                    <label for="name">Nombre del Partido</label>
+                    <input type="text" class="form-control" id="name" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="description">Descripción</label>
+                    <textarea class="form-control" id="description" name="description" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="start_date">Fecha de Inicio</label>
+                    <input type="datetime-local" class="form-control" id="start_date" name="start_date" required>
+                </div>
+                <div class="form-group">
+                    <label for="end_date">Fecha de Cierre</label>
+                    <input type="datetime-local" class="form-control" id="end_date" name="end_date" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Guardar Partido</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h4>Listado de Partidos</h4>
+        </div>
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Descripción</th>
+                        <th>Fecha Inicio</th>
+                        <th>Fecha Fin</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for party in parties %}
+                    <tr>
+                        <td>{{ party.nombre }}</td>
+                        <td>{{ party.descripcion or '' }}</td>
+                        <td>{{ party.fecha_inicio.strftime('%d/%m/%Y %H:%M') }}</td>
+                        <td>{{ party.fecha_fin.strftime('%d/%m/%Y %H:%M') }}</td>
+                        <td>
+                            <a href="{{ url_for('admin.edit_party', party_id=party.id) }}" class="btn btn-sm btn-warning">Editar</a>
+                            <form action="{{ url_for('admin.delete_party', party_id=party.id) }}" method="POST" style="display:inline;">
+                                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('¿Eliminar este partido?')">Eliminar</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5">No hay partidos registrados</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "layouts/base.html" %}
+
+{% block content %}
+<div class="container">
+    <div class="card shadow mb-4">
+        <div class="card-header py-3 d-flex justify-content-between align-items-center bg-primary text-white">
+            <h2 class="m-0 font-weight-bold">Resultados de Votación</h2>
+            <a href="{{ url_for('admin.generate_report') }}" class="btn btn-light btn-sm">
+                <i class="fas fa-download me-2"></i>Exportar
+            </a>
+        </div>
+        <div class="card-body">
+            {% for result in results %}
+            <div class="mb-5">
+                <h4 class="mb-3 text-gray-800">
+                    <i class="fas fa-users me-2"></i>{{ result.partido }}
+                </h4>
+                
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th class="text-center">Posición</th>
+                                <th>Candidato</th>
+                                <th class="text-center">Votos</th>
+                                <th class="text-center">Porcentaje</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for candidate in result.candidates|sort(attribute='votos', reverse=True) %}
+                            {% set percentage = (candidate.votos / total_votes * 100) if total_votes > 0 else 0 %}
+                            <tr>
+                                <td class="text-center">{{ loop.index }}</td>
+                                <td>
+                                    {% if candidate.foto %}
+                                    <img src="{{ url_for('static', filename='images/' + candidate.foto) }}" 
+                                         class="rounded-circle me-2" width="30" height="30" alt="{{ candidate.nombre }}">
+                                    {% endif %}
+                                    {{ candidate.nombre }}
+                                </td>
+                                <td class="text-center">{{ candidate.votos }}</td>
+                                <td class="text-center">{{ "%.1f"|format(percentage) }}%</td>
+                            </tr>
+                            {% endfor %}
+                            <tr class="table-active fw-bold">
+                                <td colspan="2" class="text-end">Total:</td>
+                                <td class="text-center">{{ total_votes }}</td>
+                                <td class="text-center">100%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% else %}
+            <div class="alert alert-warning">
+                <i class="fas fa-exclamation-circle me-2"></i>No hay resultados disponibles.
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

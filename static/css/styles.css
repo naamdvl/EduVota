@@ -1,0 +1,27 @@
+/* Ajustes personalizados */
+body {
+    background-color: #f8f9fa;
+}
+
+.card {
+    transition: transform 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+}
+
+/* Espaciado adicional para botones */
+.btn {
+    margin: 2px;
+}
+
+/* Ajustes para imágenes */
+.img-thumbnail {
+    padding: 0.25rem;
+    background-color: #fff;
+    border: 1px solid #dee2e6;
+    border-radius: 0.25rem;
+    max-width: 100%;
+    height: auto;
+}
