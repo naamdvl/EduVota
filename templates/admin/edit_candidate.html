@@ -1,0 +1,52 @@
+{% extends "layouts/base.html" %}
+
+{% block content %}
+<div class="container">
+    <h2 class="mb-4">Editar Candidato</h2>
+    
+    <div class="card shadow">
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('admin.edit_candidate', candidate_id=candidate.id) }}" enctype="multipart/form-data">
+                <div class="mb-3">
+                    <label for="name" class="form-label">Nombre del Candidato</label>
+                    <input type="text" class="form-control" id="name" name="name" 
+                           value="{{ candidate.nombre }}" required>
+                </div>
+                <div class="mb-3">
+                    <label for="description" class="form-label">Descripción/Propuestas</label>
+                    <textarea class="form-control" id="description" name="description" 
+                              rows="3">{{ candidate.descripcion }}</textarea>
+                </div>
+                <div class="mb-3">
+                    <label for="party_id" class="form-label">Partido</label>
+                    <select class="form-select" id="party_id" name="party_id" required>
+                        <option value="">Seleccione un partido...</option>
+                        {% for party in parties %}
+                        <option value="{{ party.id }}" 
+                                {% if party.id == candidate.partido_id %}selected{% endif %}>
+                            {{ party.nombre }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="photo" class="form-label">Fotografía</label>
+                    {% if candidate.foto %}
+                    <div class="mb-2">
+                        <img src="{{ url_for('static', filename='images/' + candidate.foto) }}" 
+                             class="img-thumbnail" width="100">
+                    </div>
+                    {% endif %}
+                    <input type="file" class="form-control" id="photo" name="photo" accept="image/*">
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save me-2"></i>Guardar Cambios
+                </button>
+                <a href="{{ url_for('admin.manage_candidates') }}" class="btn btn-secondary">
+                    <i class="fas fa-times me-2"></i>Cancelar
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

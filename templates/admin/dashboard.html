@@ -21,8 +21,8 @@
     </div>
 
     <h3 class="mb-3">Partidos Activos</h3>
-    
     {% if parties %}
+    <!-- Mostrar partidos -->
     <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
         {% for party in parties %}
         <div class="col">
@@ -45,10 +45,13 @@
         </div>
         {% endfor %}
     </div>
-    {% else %}
-    <div class="alert alert-info">
-        <i class="fas fa-info-circle me-2"></i>No hay partidos registrados.
+{% else %}
+    <div class="alert alert-warning">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        No se encontraron partidos activos.
+        <a href="{{ url_for('admin.manage_parties') }}" class="alert-link">
+            Crear nuevo partido
+        </a>
     </div>
-    {% endif %}
-</div>
+{% endif %}
 {% endblock %}

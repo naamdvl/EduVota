@@ -1,4 +1,5 @@
 from flask import Blueprint, render_template, request, flash, redirect, url_for, session
+from werkzeug.utils import secure_filename
 from models.party_model import Party
 from models.candidate_model import Candidate
 from models.vote_model import Vote
@@ -9,7 +10,7 @@ from config.database import Database
 admin_bp = Blueprint('admin', __name__)
 
 # Configuración para guardar imágenes
-UPLOAD_FOLDER = 'static/images'
+UPLOAD_FOLDER = 'static/images/candidates'
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif'}
 
 def allowed_file(filename):
@@ -18,6 +19,10 @@ def allowed_file(filename):
 
 @admin_bp.route('/parties', methods=['GET', 'POST'])
 def manage_parties():
+    if 'user_id' not in session or session['user_role'] != 'admin':
+        flash('Acceso no autorizado', 'error')
+        return redirect(url_for('auth.login'))
+    
     party_model = Party()
     
     if request.method == 'POST':
@@ -37,60 +42,97 @@ def manage_parties():
 
 @admin_bp.route('/candidates', methods=['GET', 'POST'])
 def manage_candidates():
+    if 'user_id' not in session or session['user_role'] != 'admin':
+        flash('Acceso no autorizado', 'error')
+        return redirect(url_for('auth.login'))
+    
     party_model = Party()
     candidate_model = Candidate()
     
     if request.method == 'POST':
-        name = request.form['name']
-        description = request.form['description']
-        party_id = request.form['party_id']
-        photo = None
-        
-        if 'photo' in request.files:
-            file = request.files['photo']
-            if file and allowed_file(file.filename):
-                filename = f"candidate_{datetime.now().timestamp()}.{file.filename.rsplit('.', 1)[1].lower()}"
-                file.save(os.path.join(UPLOAD_FOLDER, filename))
-                photo = filename
+        if not all(key in request.form for key in ['name', 'description', 'party_id']):
+            flash('Faltan campos requeridos en el formulario', 'error')
+            return redirect(request.url)
         
         try:
-            candidate_model.create_candidate(name, description, photo, party_id)
+            name = request.form.get('name', '').strip()
+            description = request.form.get('description', '').strip()
+            party_id = request.form.get('party_id', type=int)
+            
+            if not name or not party_id:
+                flash('Nombre y partido son campos obligatorios', 'error')
+                return redirect(request.url)
+            
+            photo = None
+            
+            if 'photo' in request.files:
+                file = request.files['photo']
+                if file and file.filename != '' and allowed_file(file.filename):
+                    os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+                    ext = file.filename.rsplit('.', 1)[1].lower()
+                    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+                    filename = f"candidate_{timestamp}.{ext}"
+                    secure_name = secure_filename(filename)
+                    filepath = os.path.join(UPLOAD_FOLDER, secure_name)
+                    file.save(filepath)
+                    photo = secure_name
+
+            candidate_model.create_candidate(
+                name=name,
+                description=description,
+                photo=photo,
+                party_id=party_id
+            )
             flash('Candidato creado exitosamente', 'success')
+            return redirect(url_for('admin.manage_candidates'))
+            
         except Exception as e:
             flash(f'Error al crear candidato: {str(e)}', 'error')
     
     candidates = candidate_model.get_all_candidates_with_party()
     parties = party_model.get_all_parties()
-    return render_template('admin/candidates.html', candidates=candidates, parties=parties)
+    return render_template('admin/candidates.html', 
+                         candidates=candidates, 
+                         parties=parties)
 
 @admin_bp.route('/party/edit/<int:party_id>', methods=['GET', 'POST'])
 def edit_party(party_id):
+    if 'user_id' not in session or session['user_role'] != 'admin':
+        flash('Acceso no autorizado', 'error')
+        return redirect(url_for('auth.login'))
+    
     party_model = Party()
     
     if request.method == 'POST':
-        # Procesar actualización del partido
         name = request.form['name']
         description = request.form['description']
         start_date = datetime.strptime(request.form['start_date'], '%Y-%m-%dT%H:%M')
         end_date = datetime.strptime(request.form['end_date'], '%Y-%m-%dT%H:%M')
         
         try:
-            party_model.update_party(party_id, name, description, start_date, end_date)
-            flash('Partido actualizado exitosamente', 'success')
+            if party_model.update_party(party_id, name, description, start_date, end_date):
+                flash('Partido actualizado exitosamente', 'success')
+            else:
+                flash('Error al actualizar partido', 'error')
             return redirect(url_for('admin.manage_parties'))
         except Exception as e:
             flash(f'Error al actualizar partido: {str(e)}', 'error')
     
-    # Obtener datos del partido para mostrar en el formulario
     party = party_model.get_party_by_id(party_id)
     return render_template('admin/edit_party.html', party=party)
 
 @admin_bp.route('/party/delete/<int:party_id>', methods=['POST'])
 def delete_party(party_id):
+    if 'user_id' not in session or session['user_role'] != 'admin':
+        flash('Acceso no autorizado', 'error')
+        return redirect(url_for('auth.login'))
+    
     party_model = Party()
     try:
-        party_model.delete_party(party_id)
-        flash('Partido eliminado exitosamente', 'success')
+        if party_model.delete_party(party_id):
+            flash('Partido eliminado exitosamente', 'success')
+        else:
+            flash('Error al eliminar partido', 'error')
     except Exception as e:
         flash(f'Error al eliminar partido: {str(e)}', 'error')
     
@@ -98,8 +140,12 @@ def delete_party(party_id):
 
 @admin_bp.route('/results')
 def view_results():
+    if 'user_id' not in session or session['user_role'] != 'admin':
+        flash('Acceso no autorizado', 'error')
+        return redirect(url_for('auth.login'))
+    
     vote_model = Vote()
-    results = vote_model.get_voting_results_by_party()
+    results = vote_model.get_voting_results()
     return render_template('admin/results.html', results=results)
 
 @admin_bp.route('/dashboard')
@@ -108,12 +154,70 @@ def dashboard():
         flash('Acceso no autorizado', 'error')
         return redirect(url_for('auth.login'))
     
-    return render_template('admin/dashboard.html')
+    party_model = Party()
+    active_parties = party_model.get_active_parties()
+    return render_template('admin/dashboard.html', parties=active_parties)
 
-'''
-@admin_bp.route('/generate-report')
-def generate_report():
-    # Lógica para generar reporte PDF (usar librería como ReportLab o WeasyPrint)
-    flash('Reporte generado exitosamente', 'success')
-    return redirect(url_for('admin.view_results'))
-'''
+@admin_bp.route('/candidate/edit/<int:candidate_id>', methods=['GET', 'POST'])
+def edit_candidate(candidate_id):
+    if 'user_id' not in session or session['user_role'] != 'admin':
+        flash('Acceso no autorizado', 'error')
+        return redirect(url_for('auth.login'))
+    
+    candidate_model = Candidate()
+    party_model = Party()
+    
+    if request.method == 'POST':
+        try:
+            name = request.form.get('name', '').strip()
+            description = request.form.get('description', '').strip()
+            party_id = request.form.get('party_id', type=int)
+            photo = None
+            
+            if 'photo' in request.files:
+                file = request.files['photo']
+                if file and file.filename != '' and allowed_file(file.filename):
+                    os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+                    ext = file.filename.rsplit('.', 1)[1].lower()
+                    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+                    filename = f"candidate_{timestamp}.{ext}"
+                    secure_name = secure_filename(filename)
+                    filepath = os.path.join(UPLOAD_FOLDER, secure_name)
+                    file.save(filepath)
+                    photo = secure_name
+            
+            candidate_model.update_candidate(
+                candidate_id=candidate_id,
+                name=name,
+                description=description,
+                photo=photo,
+                party_id=party_id
+            )
+            flash('Candidato actualizado exitosamente', 'success')
+            return redirect(url_for('admin.manage_candidates'))
+            
+        except Exception as e:
+            flash(f'Error al actualizar candidato: {str(e)}', 'error')
+    
+    candidate = candidate_model.get_candidate_by_id(candidate_id)
+    parties = party_model.get_all_parties()
+    return render_template('admin/edit_candidate.html', 
+                         candidate=candidate,
+                         parties=parties)
+
+@admin_bp.route('/candidate/delete/<int:candidate_id>', methods=['POST'])
+def delete_candidate(candidate_id):
+    if 'user_id' not in session or session['user_role'] != 'admin':
+        flash('Acceso no autorizado', 'error')
+        return redirect(url_for('auth.login'))
+    
+    candidate_model = Candidate()
+    try:
+        candidate_model.delete_candidate(candidate_id)
+        flash('Candidato eliminado exitosamente', 'success')
+    except Exception as e:
+        flash(f'Error al eliminar candidato: {str(e)}', 'error')
+    
+    return redirect(url_for('admin.manage_candidates'))
+
+# Resto del código comentado permanece igual...
