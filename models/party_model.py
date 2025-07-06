@@ -6,6 +6,7 @@ class Party:
         self.db = Database()
     
     def get_all_parties(self):
+        """Obtiene todos los partidos ordenados por fecha de inicio"""
         connection = self.db.get_connection()
         cursor = connection.cursor(dictionary=True)
         
@@ -19,25 +20,36 @@ class Party:
         return parties
     
     def get_active_parties(self):
+        """Obtiene partidos activos con su información básica"""
         connection = None
         cursor = None
         try:
             connection = self.db.get_connection()
             cursor = connection.cursor(dictionary=True)
-            now = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-
+            
+            # Obtener la fecha actual en formato compatible con la BD
+            current_datetime = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+            
             query = """
-                SELECT * FROM partidos
+                SELECT id, nombre, descripcion, fecha_inicio, fecha_fin 
+                FROM partidos
                 WHERE fecha_inicio <= %s AND fecha_fin >= %s
                 ORDER BY fecha_inicio DESC
             """
-            cursor.execute(query, (now, now))
+            cursor.execute(query, (current_datetime, current_datetime))
             parties = cursor.fetchall()
-
-            return parties if parties else []
-
+            
+            # Convertir las fechas a objetos datetime si es necesario
+            for party in parties:
+                if isinstance(party['fecha_inicio'], str):
+                    party['fecha_inicio'] = datetime.strptime(party['fecha_inicio'], '%Y-%m-%d %H:%M:%S')
+                if isinstance(party['fecha_fin'], str):
+                    party['fecha_fin'] = datetime.strptime(party['fecha_fin'], '%Y-%m-%d %H:%M:%S')
+            
+            return parties
+            
         except Exception as e:
-            print(f"Error getting active parties: {e}")
+            print(f"Error en get_active_parties: {str(e)}")
             return []
         finally:
             if cursor:
@@ -46,6 +58,7 @@ class Party:
                 connection.close()
     
     def get_party_by_id(self, party_id):
+        """Obtiene un partido específico por su ID"""
         connection = self.db.get_connection()
         cursor = connection.cursor(dictionary=True)
         
@@ -59,6 +72,7 @@ class Party:
         return party
     
     def create_party(self, name, description, start_date, end_date):
+        """Crea un nuevo partido"""
         connection = self.db.get_connection()
         cursor = connection.cursor()
         
@@ -75,6 +89,7 @@ class Party:
         return cursor.lastrowid
 
     def update_party(self, party_id, name, description, start_date, end_date):
+        """Actualiza la información de un partido"""
         connection = None
         cursor = None
         try:
@@ -90,9 +105,9 @@ class Party:
             cursor.execute(query, (name, description, start_date, end_date, party_id))
             connection.commit()
             
-            return True
+            return cursor.rowcount > 0
         except Exception as e:
-            print(f"Error updating party: {e}")
+            print(f"Error updating party: {str(e)}")
             return False
         finally:
             if cursor:
@@ -101,20 +116,29 @@ class Party:
                 connection.close()
 
     def delete_party(self, party_id):
+        """Elimina un partido y sus candidatos asociados"""
         connection = None
         cursor = None
         try:
             connection = self.db.get_connection()
             cursor = connection.cursor()
             
-            query = "DELETE FROM partidos WHERE id = %s"
-            cursor.execute(query, (party_id,))
-            connection.commit()
+            # Primero eliminar candidatos asociados
+            delete_candidates = "DELETE FROM candidatos WHERE partido_id = %s"
+            cursor.execute(delete_candidates, (party_id,))
             
-            return True
+            # Luego eliminar el partido
+            delete_party = "DELETE FROM partidos WHERE id = %s"
+            cursor.execute(delete_party, (party_id,))
+            
+            connection.commit()
+            return cursor.rowcount > 0
+            
         except Exception as e:
-            print(f"Error deleting party: {e}")
-            return False
+            if connection:
+                connection.rollback()
+            print(f"Error deleting party: {str(e)}")
+            raise e
         finally:
             if cursor:
                 cursor.close()

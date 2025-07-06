@@ -105,21 +105,29 @@ class Candidate:
         return affected_rows > 0
     
     def delete_candidate(self, candidate_id):
-        """Elimina un candidato"""
+        """Elimina un candidato y sus votos asociados de manera segura"""
         connection = self.db.get_connection()
         cursor = connection.cursor()
         
-        query = "DELETE FROM candidatos WHERE id = %s"
-        cursor.execute(query, (candidate_id,))
-        connection.commit()
-        
-        affected_rows = cursor.rowcount
-        
-        cursor.close()
-        connection.close()
-        
-        return affected_rows > 0
-    
-
-    
-        
+        try:
+            # 1. Primero eliminamos todos los votos asociados a este candidato
+            delete_votes_query = "DELETE FROM votos WHERE candidato_id = %s"
+            cursor.execute(delete_votes_query, (candidate_id,))
+            votes_deleted = cursor.rowcount
+            
+            # 2. Luego eliminamos el candidato
+            delete_candidate_query = "DELETE FROM candidatos WHERE id = %s"
+            cursor.execute(delete_candidate_query, (candidate_id,))
+            candidate_deleted = cursor.rowcount
+            
+            connection.commit()
+            
+            # Retornamos True si se eliminó el candidato (aunque no tenga votos)
+            return candidate_deleted > 0
+            
+        except Exception as e:
+            connection.rollback()
+            raise e
+        finally:
+            cursor.close()
+            connection.close()

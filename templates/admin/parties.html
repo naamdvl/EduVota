@@ -3,7 +3,13 @@
 {% block content %}
 <div class="container">
     <h2>Gestión de Partidos</h2>
-    
+
+    <div class="mb-3">
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Volver al Dashboard
+        </a>
+    </div>
+
     <div class="card mb-4">
         <div class="card-header">
             <h4>Crear Nuevo Partido</h4>
