@@ -1,17 +1,365 @@
 {% extends "layouts/base.html" %}
 
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-8 text-center">
-        <div class="card shadow">
-            <div class="card-body p-5">
-                <h1 class="display-4 mb-4">Bienvenido al Sistema de Votaciones Escolares</h1>
-                <p class="lead mb-4">Por favor inicia sesión para participar en las votaciones.</p>
-                <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-lg px-4">
-                    <i class="fas fa-sign-in-alt me-2"></i>Iniciar sesión
-                </a>
+
+    <main class="container mx-auto px-4 py-8">
+        <section class="bg-white rounded-xl shadow-lg p-8 mb-8 border border-gray-200">
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-800 mb-4">
+                        Colegio San Ignacio I.E.D
+                    </h2>
+                    <p class="text-gray-600 text-lg mb-6 leading-relaxed">
+                        Desde 1974, formando líderes del mañana con valores sólidos y excelencia académica. El Colegio San Ignacio IED promueve la participación estudiantil y la democracia escolar mediante procesos educativos transparentes y democráticos.
+                    </p>
+                    <div class="grid grid-cols-2 gap-4 mb-6">
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <i class="fas fa-users text-blue-600 text-2xl mb-2"></i>
+                            <div class="font-bold text-2xl text-blue-600">1,399</div>
+                            <div class="text-sm text-gray-600">Estudiantes</div>
+                        </div>
+                        <div class="bg-purple-50 p-4 rounded-lg">
+                            <i class="fas fa-award text-purple-600 text-2xl mb-2"></i>
+                            <div class="font-bold text-2xl text-purple-600">51</div>
+                            <div class="text-sm text-gray-600">Años de Historia</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="relative">
+                    <div class="bg-gradient-to-br from-blue-100 to-purple-100 rounded-xl p-6 h-80 flex items-center justify-center">
+                        <div class="text-center">
+                            <i class=" text-6xl text-blue-600 mb-4"></i>
+                            <img class="rounded-xl w-full" src="/static/images/Logo/colegio.jpg" alt="colegio">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-8">
+            <h3 class="text-2xl font-bold text-gray-800 mb-6 text-center">Nuestra Institución</h3>
+            <div class="grid md:grid-cols-3 gap-6">
+
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300 cursor-pointer transform hover:-translate-y-2" onclick="openModal('aulas')">
+                    <div class="bg-gradient-to-br from-blue-400 to-blue-600 h-48 flex items-center justify-center">
+                        <div class="text-center text-white">
+                            <i class="fas fa-chalkboard text-5xl mb-3"></i>
+                            <h4 class="font-bold text-xl">Aulas Modernas</h4>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <p class="text-gray-600 mb-4">Espacios equipados con tecnología de punta para el aprendizaje del siglo XXI.</p>
+                        <div class="flex items-center text-blue-600 font-medium">
+                            <span>Ver más</span>
+                            <i class="fas fa-arrow-right ml-2"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300 cursor-pointer transform hover:-translate-y-2" onclick="openModal('biblioteca')">
+                    <div class="bg-gradient-to-br from-green-400 to-green-600 h-48 flex items-center justify-center">
+                        <div class="text-center text-white">
+                            <i class="fas fa-book text-5xl mb-3"></i>
+                            <h4 class="font-bold text-xl">Biblioteca</h4>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <p class="text-gray-600 mb-4">Más de 15,000 libros y recursos digitales para la investigación y el estudio.</p>
+                        <div class="flex items-center text-green-600 font-medium">
+                            <span>Ver más</span>
+                            <i class="fas fa-arrow-right ml-2"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300 cursor-pointer transform hover:-translate-y-2" onclick="openModal('laboratorios')">
+                    <div class="bg-gradient-to-br from-purple-400 to-purple-600 h-48 flex items-center justify-center">
+                        <div class="text-center text-white">
+                            <i class="fas fa-flask text-5xl mb-3"></i>
+                            <h4 class="font-bold text-xl">Laboratorios</h4>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <p class="text-gray-600 mb-4">Laboratorios de ciencias, informática y idiomas completamente equipados.</p>
+                        <div class="flex items-center text-purple-600 font-medium">
+                            <span>Ver más</span>
+                            <i class="fas fa-arrow-right ml-2"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300 cursor-pointer transform hover:-translate-y-2" onclick="openModal('deportes')">
+                    <div class="bg-gradient-to-br from-orange-400 to-orange-600 h-48 flex items-center justify-center">
+                        <div class="text-center text-white">
+                            <i class="fas fa-running text-5xl mb-3"></i>
+                            <h4 class="font-bold text-xl">Deportes</h4>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <p class="text-gray-600 mb-4">Canchas multideportivas, gimnasio y espacios para la actividad física.</p>
+                        <div class="flex items-center text-orange-600 font-medium">
+                            <span>Ver más</span>
+                            <i class="fas fa-arrow-right ml-2"></i>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300 cursor-pointer transform hover:-translate-y-2" onclick="openModal('auditorio')">
+                    <div class="bg-gradient-to-br from-red-400 to-red-600 h-48 flex items-center justify-center">
+                        <div class="text-center text-white">
+                            <i class="fas fa-theater-masks text-5xl mb-3"></i>
+                            <h4 class="font-bold text-xl">Auditorio</h4>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <p class="text-gray-600 mb-4">Espacio para eventos culturales, obras de teatro y ceremonias especiales.</p>
+                        <div class="flex items-center text-red-600 font-medium">
+                            <span>Ver más</span>
+                            <i class="fas fa-arrow-right ml-2"></i>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300 cursor-pointer transform hover:-translate-y-2" onclick="openModal('cafeteria')">
+                    <div class="bg-gradient-to-br from-yellow-400 to-yellow-600 h-48 flex items-center justify-center">
+                        <div class="text-center text-white">
+                            <i class="fas fa-utensils text-5xl mb-3"></i>
+                            <h4 class="font-bold text-xl">Cafetería</h4>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <p class="text-gray-600 mb-4">Alimentación saludable y nutritiva para toda la comunidad educativa.</p>
+                        <div class="flex items-center text-yellow-600 font-medium">
+                            <span>Ver más</span>
+                            <i class="fas fa-arrow-right ml-2"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <section class="bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl p-8 mb-8">
+            <div class="text-center mb-8">
+                <h3 class="text-2xl font-bold text-gray-800 mb-4">Nuestros Valores</h3>
+                <p class="text-gray-600">Principios que guían nuestra formación integral</p>
+            </div>
+            <div class="grid md:grid-cols-4 gap-6">
+                <div class="text-center">
+                    <div class="bg-white rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center shadow-lg">
+                        <i class="fas fa-heart text-red-500 text-2xl"></i>
+                    </div>
+                    <h4 class="font-bold text-gray-800 mb-2">Respeto</h4>
+                    <p class="text-sm text-gray-600">Valoramos la dignidad de cada persona</p>
+                </div>
+                <div class="text-center">
+                    <div class="bg-white rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center shadow-lg">
+                        <i class="fas fa-handshake text-blue-500 text-2xl"></i>
+                    </div>
+                    <h4 class="font-bold text-gray-800 mb-2">Solidaridad</h4>
+                    <p class="text-sm text-gray-600">Trabajamos juntos por el bien común</p>
+                </div>
+                <div class="text-center">
+                    <div class="bg-white rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center shadow-lg">
+                        <i class="fas fa-star text-yellow-500 text-2xl"></i>
+                    </div>
+                    <h4 class="font-bold text-gray-800 mb-2">Excelencia</h4>
+                    <p class="text-sm text-gray-600">Buscamos la mejora continua</p>
+                </div>
+                <div class="text-center">
+                    <div class="bg-white rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center shadow-lg">
+                        <i class="fas fa-balance-scale text-green-500 text-2xl"></i>
+                    </div>
+                    <h4 class="font-bold text-gray-800 mb-2">Justicia</h4>
+                    <p class="text-sm text-gray-600">Promovemos la equidad y la verdad</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal para Galería -->
+    <div id="imageModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden  items-center justify-center p-4">
+        <div class="bg-white rounded-xl max-w-2xl w-full max-h-full overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h4 id="modalTitle" class="text-2xl font-bold text-gray-800"></h4>
+                    <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600 transition-colors">
+                        <i class="fas fa-times text-2xl"></i>
+                    </button>
+                </div>
+                <div id="modalContent" class="space-y-4">
+                    <!-- Contenido dinámico -->
+                </div>
             </div>
         </div>
     </div>
-</div>
+
+    <script>
+        const modalData = {
+            aulas: {
+                title: "Aulas Modernas",
+                content: `
+                    <div class="bg-gradient-to-br from-blue-100 to-blue-200 rounded-lg p-8 text-center mb-4">
+                        <i class="fas fa-chalkboard text-6xl text-blue-600 mb-4"></i>
+                        <p class="text-gray-600">Aulas equipadas con tecnología moderna</p>
+                    </div>
+                    <p class="text-gray-700 mb-4">Nuestras aulas están diseñadas para facilitar el aprendizaje interactivo y colaborativo. Cada espacio cuenta con:</p>
+                    <ul class="list-disc list-inside text-gray-600 space-y-2 mb-4">
+                        <li>Pizarras</li>
+                        <li>Conexión WiFi</li>
+                        <li>Proyectores de última generación</li>
+                        <li>Mobiliario ergonómico y flexible</li>
+                        <li>Sistemas de ventilación modernos</li>
+                    </ul>
+                    <div class="bg-blue-50 p-4 rounded-lg">
+                        <p class="text-sm text-blue-800"><strong>Capacidad:</strong> 30 estudiantes por aula | <strong>Total:</strong> 42 aulas</p>
+                    </div>
+                `
+            },
+            biblioteca: {
+                title: "Biblioteca Central",
+                content: `
+                    <div class="bg-gradient-to-br from-green-100 to-green-200 rounded-lg p-8 text-center mb-4">
+                        <i class="fas fa-book text-6xl text-green-600 mb-4"></i>
+                        <p class="text-gray-600">Centro de recursos y conocimiento</p>
+                    </div>
+                    <p class="text-gray-700 mb-4">Nuestra biblioteca es el corazón intelectual de la institución, ofreciendo un ambiente propicio para el estudio y la investigación:</p>
+                    <ul class="list-disc list-inside text-gray-600 space-y-2 mb-4">
+                        <li>15,000+ libros físicos</li>
+                        <li>Salas de estudio grupal e individual</li>
+                        <li>Computadores con acceso a internet</li>
+                        <li>Área de lectura recreativa</li>
+                        <li>Servicio de préstamos extendido</li>
+                    </ul>
+                    <div class="bg-green-50 p-4 rounded-lg">
+                        <p class="text-sm text-green-800"><strong>Horario:</strong> 7:00 AM - 4:00 PM | <strong>Capacidad:</strong> 150 estudiantes</p>
+                    </div>
+                `
+            },
+            laboratorios: {
+                title: "Laboratorios Especializados",
+                content: `
+                    <div class="bg-gradient-to-br from-purple-100 to-purple-200 rounded-lg p-8 text-center mb-4">
+                        <i class="fas fa-flask text-6xl text-purple-600 mb-4"></i>
+                        <p class="text-gray-600">Espacios para la experimentación y práctica</p>
+                    </div>
+                    <p class="text-gray-700 mb-4">Contamos con laboratorios completamente equipados para diversas áreas del conocimiento:</p>
+                    <div class="grid md:grid-cols-2 gap-4 mb-4">
+                        <div class="bg-purple-50 p-4 rounded-lg">
+                            <h5 class="font-bold text-purple-800 mb-2">Ciencias Naturales</h5>
+                            <ul class="list-disc list-inside text-sm text-gray-600">
+                                <li>Laboratorio de Química</li>
+                                <li>Laboratorio de Física</li>
+                                <li>Laboratorio de Biología</li>
+                            </ul>
+                        </div>
+                        <div class="bg-purple-50 p-4 rounded-lg">
+                            <h5 class="font-bold text-purple-800 mb-2">Tecnología</h5>
+                            <ul class="list-disc list-inside text-sm text-gray-600">
+                                <li>Lab. de Informática (40 PCs)</li>
+                                <li>Lab. de Robótica</li>
+                                <li>Lab. de Idiomas</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="bg-purple-50 p-4 rounded-lg">
+                        <p class="text-sm text-purple-800"><strong>Equipamiento:</strong> Instrumentos científicos certificados | <strong>Supervisión:</strong> Docentes especializados</p>
+                    </div>
+                `
+            },
+            deportes: {
+                title: "Instalaciones Deportivas",
+                content: `
+                    <div class="bg-gradient-to-br from-orange-100 to-orange-200 rounded-lg p-8 text-center mb-4">
+                        <i class="fas fa-running text-6xl text-orange-600 mb-4"></i>
+                        <p class="text-gray-600">Promoviendo la vida saludable y el deporte</p>
+                    </div>
+                    <p class="text-gray-700 mb-4">Nuestras instalaciones deportivas fomentan el desarrollo físico integral de nuestros estudiantes:</p>
+                    <ul class="list-disc list-inside text-gray-600 space-y-2 mb-4">
+                        <li>Cancha multideportiva</li>
+                        <li>Campo de fútbol con zona verde</li>
+                        <li>Canchas de baloncesto</li>
+                        <li>Pista de atletismo</li>
+                    </ul>
+                    <div class="bg-orange-50 p-4 rounded-lg">
+                        <p class="text-sm text-orange-800"><strong>Disciplinas:</strong> Fútbol, Baloncesto, Voleibol, Atletismo | <strong>Horario:</strong> 6:00 AM - 4:00 PM</p>
+                    </div>
+                `
+            },
+            auditorio: {
+                title: "Auditorio Principal",
+                content: `
+                    <div class="bg-gradient-to-br from-red-100 to-red-200 rounded-lg p-8 text-center mb-4">
+                        <i class="fas fa-theater-masks text-6xl text-red-600 mb-4"></i>
+                        <p class="text-gray-600">Espacio para eventos culturales y académicos</p>
+                    </div>
+                    <p class="text-gray-700 mb-4">Nuestro auditorio es el escenario perfecto para eventos importantes de la comunidad educativa:</p>
+                    <ul class="list-disc list-inside text-gray-600 space-y-2 mb-4">
+                        <li>Capacidad para 500 personas</li>
+                        <li>Sistema de sonido profesional</li>
+                        <li>Escenario de 120 m²</li>
+                        <li>Butacas ergonómicas</li>>
+                    </ul>
+                    <div class="bg-red-50 p-4 rounded-lg">
+                        <p class="text-sm text-red-800"><strong>Eventos:</strong> Graduaciones, obras de teatro, conferencias, conciertos</p>
+                    </div>
+                `
+            },
+            cafeteria: {
+                title: "Cafetería Escolar",
+                content: `
+                    <div class="bg-gradient-to-br from-yellow-100 to-yellow-200 rounded-lg p-8 text-center mb-4">
+                        <i class="fas fa-utensils text-6xl text-yellow-600 mb-4"></i>
+                        <p class="text-gray-600">Alimentación saludable y nutritiva</p>
+                    </div>
+                    <p class="text-gray-700 mb-4">Nuestra cafetería ofrece opciones nutritivas y deliciosas para toda la comunidad educativa:</p>
+                    <ul class="list-disc list-inside text-gray-600 space-y-2 mb-4">
+                        <li>Menús balanceados supervisados por nutricionista</li>
+                        <li>Ingredientes frescos y locales</li>
+                        <li>Ambiente amplio y cómodo</li>
+                        <li>Personal capacitado en manipulación de alimentos</li>
+                    </ul>
+                    <div class="bg-yellow-50 p-4 rounded-lg">
+                        <p class="text-sm text-yellow-800"><strong>Capacidad:</strong> 200 comensales | <strong>Horario:</strong> 7:00 AM - 4:00 PM</p>
+                    </div>
+                `
+            }
+        };
+
+        function openModal(section) {
+            const modal = document.getElementById('imageModal');
+            const title = document.getElementById('modalTitle');
+            const content = document.getElementById('modalContent');
+            
+            title.textContent = modalData[section].title;
+            content.innerHTML = modalData[section].content;
+            
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('imageModal');
+            modal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        document.getElementById('imageModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Cerrar modal con tecla Escape
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+    </script>
+
+
 {% endblock %}

@@ -39,7 +39,6 @@ class Vote:
     def get_voting_results(self):
         connection = self.db.get_connection()
         cursor = connection.cursor(dictionary=True)
-        # Traer partido, candidato, votos y foto
         query = """
             SELECT 
                 p.id as partido_id,
@@ -58,7 +57,7 @@ class Vote:
         rows = cursor.fetchall()
         cursor.close()
         connection.close()
-        # Agrupar por partido
+        # Agrupar por cada partido
         results = {}
         for row in rows:
             partido = row['partido']

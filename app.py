@@ -1,8 +1,13 @@
-from flask import Flask, render_template
+from flask import Flask, render_template, session
 from config.database import Database
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'una-clave-secreta-muy-segura-aqui'
+
+
+@app.context_processor
+def inject_user_type():
+    return dict(user_type=session.get('user_role'))
 
 # Configuración de la base de datos
 db = Database()

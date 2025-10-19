@@ -13,9 +13,9 @@ def dashboard():
         return redirect(url_for('auth.login'))
     
     party_model = Party()
-    active_parties = party_model.get_active_parties()
+    all_parties = party_model.get_all_parties()
     
-    return render_template('voter/dashboard.html', parties=active_parties)
+    return render_template('voter/dashboard.html', parties=all_parties)
 
 @voter_bp.route('/vote/<int:party_id>', methods=['GET', 'POST'])
 def vote(party_id):

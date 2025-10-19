@@ -5,7 +5,7 @@ class Candidate:
         self.db = Database()
     
     def get_all_candidates(self):
-        """Obtiene todos los candidatos sin información de partido"""
+        """Todos los candidatos sin información de partido"""
         connection = self.db.get_connection()
         cursor = connection.cursor(dictionary=True)
         
@@ -19,7 +19,7 @@ class Candidate:
         return candidates
     
     def get_all_candidates_with_party(self):
-        """Obtiene todos los candidatos con información de su partido"""
+        """Todos los candidatos con información de su eleccion"""
         connection = self.db.get_connection()
         cursor = connection.cursor(dictionary=True)
         
@@ -37,7 +37,7 @@ class Candidate:
         return candidates
     
     def get_candidates_by_party(self, party_id):
-        """Obtiene candidatos filtrados por partido"""
+        """Candidatos filtrados por cada eleccion"""
         connection = self.db.get_connection()
         cursor = connection.cursor(dictionary=True)
         
@@ -51,7 +51,7 @@ class Candidate:
         return candidates
     
     def create_candidate(self, name, description, photo, party_id):
-        """Crea un nuevo candidato"""
+        """Crear un nuevo candidato"""
         connection = self.db.get_connection()
         cursor = connection.cursor()
         
@@ -71,7 +71,7 @@ class Candidate:
         return last_id
     
     def get_candidate_by_id(self, candidate_id):
-        """Obtiene un candidato específico por su ID"""
+        """Candidatos específicos por su ID"""
         connection = self.db.get_connection()
         cursor = connection.cursor(dictionary=True)
         
@@ -110,19 +110,17 @@ class Candidate:
         cursor = connection.cursor()
         
         try:
-            # 1. Primero eliminamos todos los votos asociados a este candidato
             delete_votes_query = "DELETE FROM votos WHERE candidato_id = %s"
             cursor.execute(delete_votes_query, (candidate_id,))
             votes_deleted = cursor.rowcount
             
-            # 2. Luego eliminamos el candidato
             delete_candidate_query = "DELETE FROM candidatos WHERE id = %s"
             cursor.execute(delete_candidate_query, (candidate_id,))
             candidate_deleted = cursor.rowcount
             
             connection.commit()
             
-            # Retornamos True si se eliminó el candidato (aunque no tenga votos)
+    
             return candidate_deleted > 0
             
         except Exception as e:

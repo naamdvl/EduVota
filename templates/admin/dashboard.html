@@ -1,79 +1,54 @@
+
 {% extends "layouts/base.html" %}
 
 {% block content %}
-<div class="container">
-    <div class="row mb-4">
-        <div class="col">
-            <h2 class="mb-0">Panel de Administración</h2>
-        </div>
-    </div>
-    
-    <div class="d-grid gap-2 d-sm-flex mb-4">
-        <a href="{{ url_for('admin.manage_parties') }}" class="btn btn-primary me-sm-2">
-            <i class="fas fa-users me-2"></i>Gestionar Partidos
-        </a>
-        <a href="{{ url_for('admin.manage_candidates') }}" class="btn btn-primary me-sm-2">
-            <i class="fas fa-user-tie me-2"></i>Gestionar Candidatos
-        </a>
-        <a href="{{ url_for('admin.view_results') }}" class="btn btn-primary">
-            <i class="fas fa-chart-bar me-2"></i>Ver Resultados
-        </a>
-    </div>
+<div class="max-w-6xl mx-auto px-4 py-6">
 
-    <h3 class="mb-3">Partidos Activos</h3>
+
+    <h3 class="text-xl font-semibold mb-4">Elecciones Activas</h3>
     {% if parties %}
-    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {% for party in parties %}
-        <div class="col">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <h4 class="card-title">{{ party.nombre }}</h4>
-                        <span class="badge bg-primary rounded-pill">
-                            {{ party.candidate_count }} candidato(s)
-                        </span>
-                    </div>
-                    <p class="card-text">{{ party.descripcion }}</p>
-                    
-                    <div class="mb-3">
-                        <h6 class="fw-bold mb-2">Candidatos:</h6>
-                        <p class="text-muted small">{{ party.candidate_names }}</p>
-                    </div>
-                    
-                    <div class="border-top pt-2">
-                        <p class="card-text small">
-                            <i class="fas fa-calendar-day me-2"></i>
-                            <strong>Inicio:</strong> {{ party.fecha_inicio.strftime('%d/%m/%Y %H:%M') }}
-                        </p>
-                        <p class="card-text small">
-                            <i class="fas fa-calendar-times me-2"></i>
-                            <strong>Fin:</strong> {{ party.fecha_fin.strftime('%d/%m/%Y %H:%M') }}
-                        </p>
-                    </div>
-                </div>
-                <div class="card-footer bg-transparent">
-                    <a href="{{ url_for('admin.edit_party', party_id=party.id) }}" 
-                       class="btn btn-sm btn-outline-primary me-2">
-                        <i class="fas fa-edit"></i> Editar
-                    </a>
-                    <form method="POST" action="{{ url_for('admin.delete_party', party_id=party.id) }}" 
-                          class="d-inline" onsubmit="return confirm('¿Eliminar este partido y TODOS sus candidatos?');">
-                        <button type="submit" class="btn btn-sm btn-outline-danger">
-                            <i class="fas fa-trash-alt"></i> Eliminar
-                        </button>
-                    </form>
-                </div>
+        <div class="bg-white rounded shadow p-4 flex flex-col h-full">
+            <div class="flex justify-between items-start mb-2">
+                <h4 class="text-lg font-bold">{{ party.nombre }}</h4>
+                <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2 py-1 rounded-full">{{ party.candidate_count }} candidato(s)</span>
+            </div>
+            <p class="text-gray-700 mb-2">{{ party.descripcion }}</p>
+            <div class="mb-2">
+                <h6 class="font-semibold mb-1">Candidatos:</h6>
+                <p class="text-gray-500 text-sm">{{ party.candidate_names }}</p>
+            </div>
+            <div class="border-t pt-2 mt-auto">
+                <p class="text-xs text-gray-500 flex items-center mb-1">
+                    <i class="fas fa-calendar-day mr-1"></i>
+                    <span class="font-semibold">Inicio:</span> {{ party.fecha_inicio.strftime('%d/%m/%Y %H:%M') }}
+                </p>
+                <p class="text-xs text-gray-500 flex items-center">
+                    <i class="fas fa-calendar-times mr-1"></i>
+                    <span class="font-semibold">Fin:</span> {{ party.fecha_fin.strftime('%d/%m/%Y %H:%M') }}
+                </p>
+            </div>
+            <div class="flex gap-2 mt-4">
+                <a href="{{ url_for('admin.edit_party', party_id=party.id) }}" class="border border-blue-600 text-blue-600 hover:bg-blue-50 px-3 py-1 rounded text-sm flex items-center">
+                    <i class="fas fa-edit mr-1"></i> Editar
+                </a>
+                <form method="POST" action="{{ url_for('admin.delete_party', party_id=party.id) }}" onsubmit="return confirm('¿Eliminar este partido y TODOS sus candidatos?');">
+                    <button type="submit" class="border border-red-600 text-red-600 hover:bg-red-50 px-3 py-1 rounded text-sm flex items-center">
+                        <i class="fas fa-trash-alt mr-1"></i> Eliminar
+                    </button>
+                </form>
             </div>
         </div>
         {% endfor %}
     </div>
     {% else %}
-    <div class="alert alert-warning">
-        <i class="fas fa-exclamation-triangle me-2"></i>
-        No hay partidos activos en este momento.
-        <a href="{{ url_for('admin.manage_parties') }}" class="alert-link">
-            Crear nuevo partido
-        </a>
+    <div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-4">
+        <div class="flex items-center">
+            <i class="fas fa-exclamation-triangle mr-2"></i>
+            <span>No hay partidos activos en este momento.</span>
+        </div>
+        <a href="{{ url_for('admin.manage_parties') }}" class="text-blue-700 underline ml-2">Crear nuevo partido</a>
     </div>
     {% endif %}
 </div>

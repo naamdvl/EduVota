@@ -6,7 +6,9 @@ from models.vote_model import Vote
 import os
 from datetime import datetime
 from config.database import Database
-import csv
+from reportlab.lib.pagesizes import letter
+from reportlab.pdfgen import canvas
+from io import BytesIO
 from flask import Response
 
 admin_bp = Blueprint('admin', __name__)
@@ -39,8 +41,8 @@ def manage_parties():
         except Exception as e:
             flash(f'Error al crear partido: {str(e)}', 'error')
     
-    parties = party_model.get_all_parties()
-    return render_template('admin/parties.html', parties=parties)
+    all_parties = party_model.get_all_parties()
+    return render_template('admin/parties.html', parties=all_parties)
 
 @admin_bp.route('/candidates', methods=['GET', 'POST'])
 def manage_candidates():
@@ -150,8 +152,8 @@ def view_results():
     results = vote_model.get_voting_results()
     return render_template('admin/results.html', results=results)
 
-@admin_bp.route('/results/export/<partido_nombre>')
-def export_party_results(partido_nombre):
+@admin_bp.route('/results/export/pdf/<partido_nombre>')
+def export_party_results_pdf(partido_nombre):
     if 'user_id' not in session or session['user_role'] != 'admin':
         flash('Acceso no autorizado', 'error')
         return redirect(url_for('auth.login'))
@@ -164,15 +166,33 @@ def export_party_results(partido_nombre):
         flash('No se encontraron resultados para este partido', 'error')
         return redirect(url_for('admin.view_results'))
 
-    # Crear CSV
-    def generate():
-        data = party_result['candidates']
-        yield 'Candidato,Votos\n'
-        for c in data:
-            yield f"{c['nombre']},{c['votos']}\n"
+    buffer = BytesIO()
+    p = canvas.Canvas(buffer, pagesize=letter)
+    width, height = letter
 
-    filename = f"resultados_{partido_nombre}.csv"
-    return Response(generate(), mimetype='text/csv',
+    # Título
+    p.setFont("Helvetica-Bold", 16)
+    p.drawString(50, height - 50, f"Resultados de {partido_nombre}")
+
+    # Encabezado de tabla
+    p.setFont("Helvetica-Bold", 12)
+    p.drawString(50, height - 90, "Candidato")
+    p.drawString(300, height - 90, "Votos")
+
+    # Datos
+    y = height - 120
+    p.setFont("Helvetica", 12)
+    for c in party_result['candidates']:
+        p.drawString(50, y, c['nombre'])
+        p.drawString(300, y, str(c['votos']))
+        y -= 25
+
+    p.showPage()
+    p.save()
+    buffer.seek(0)
+
+    filename = f"resultados_{partido_nombre}.pdf"
+    return Response(buffer, mimetype='application/pdf',
                     headers={'Content-Disposition': f'attachment; filename={filename}'})
 
 @admin_bp.route('/dashboard')
@@ -186,14 +206,14 @@ def dashboard():
     candidate_model = Candidate()
     try:
         # Obtener partidos activos
-        active_parties = party_model.get_active_parties()
+        all_parties = party_model.get_all_parties()
         candidates = candidate_model.get_all_candidates()
         # Enriquecer cada partido con candidate_count y candidate_names
-        for party in active_parties:
+        for party in all_parties:
             party_candidates = [c for c in candidates if c['partido_id'] == party['id']]
             party['candidate_count'] = len(party_candidates)
             party['candidate_names'] = ', '.join([c['nombre'] for c in party_candidates]) if party_candidates else 'Sin candidatos'
-        return render_template('admin/dashboard.html', parties=active_parties)
+        return render_template('admin/dashboard.html', parties=all_parties)
     except Exception as e:
         flash(f'Error al cargar el dashboard: {str(e)}', 'error')
         return render_template('admin/dashboard.html', parties=[])

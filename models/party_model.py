@@ -6,7 +6,7 @@ class Party:
         self.db = Database()
     
     def get_all_parties(self):
-        """Obtiene todos los partidos ordenados por fecha de inicio"""
+        """Todos los partidos ordenados por fecha de inicio"""
         connection = self.db.get_connection()
         cursor = connection.cursor(dictionary=True)
         
@@ -20,14 +20,13 @@ class Party:
         return parties
     
     def get_active_parties(self):
-        """Obtiene partidos activos con su información básica"""
+        """Partidos activos con su información básica"""
         connection = None
         cursor = None
         try:
             connection = self.db.get_connection()
             cursor = connection.cursor(dictionary=True)
             
-            # Obtener la fecha actual en formato compatible con la BD
             current_datetime = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
             
             query = """
@@ -39,7 +38,7 @@ class Party:
             cursor.execute(query, (current_datetime, current_datetime))
             parties = cursor.fetchall()
             
-            # Convertir las fechas a objetos datetime si es necesario
+
             for party in parties:
                 if isinstance(party['fecha_inicio'], str):
                     party['fecha_inicio'] = datetime.strptime(party['fecha_inicio'], '%Y-%m-%d %H:%M:%S')
@@ -58,17 +57,27 @@ class Party:
                 connection.close()
     
     def get_party_by_id(self, party_id):
-        """Obtiene un partido específico por su ID"""
+        """Partidos específico por su ID"""
         connection = self.db.get_connection()
         cursor = connection.cursor(dictionary=True)
         
         query = "SELECT * FROM partidos WHERE id = %s"
         cursor.execute(query, (party_id,))
         party = cursor.fetchone()
-        
+        # Normalizar tipos: convertir cadenas a datetime si es necesario
+        try:
+            if party:
+                if isinstance(party.get('fecha_inicio'), str):
+                    party['fecha_inicio'] = datetime.strptime(party['fecha_inicio'], '%Y-%m-%d %H:%M:%S')
+                if isinstance(party.get('fecha_fin'), str):
+                    party['fecha_fin'] = datetime.strptime(party['fecha_fin'], '%Y-%m-%d %H:%M:%S')
+        except Exception as e:
+            # Si el parse falla, imprimimos para depuración y devolvemos el registro tal cual
+            print(f"Warning: no se pudo parsear fechas en get_party_by_id: {e}")
+
         cursor.close()
         connection.close()
-        
+
         return party
     
     def create_party(self, name, description, start_date, end_date):
