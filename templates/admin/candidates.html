@@ -61,7 +61,7 @@
                     <tr>
                         <td class="px-4 py-2">
                             {% if candidate.foto %}
-                            <img src="{{ url_for('static', filename='images/candidates/' + candidate.foto) }}" class="rounded-full" width="50" height="50" alt="{{ candidate.nombre }}">
+                            <img src="{{ url_for('static', filename='images/candidates/' + candidate.foto) }}" class="" width="50" height="50" alt="{{ candidate.nombre }}">
                             {% else %}
                             <span class="text-gray-400">Sin foto</span>
                             {% endif %}

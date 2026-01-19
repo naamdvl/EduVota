@@ -10,6 +10,7 @@ from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
 from io import BytesIO
 from flask import Response
+from utils.image_utils import save_resized_image, allowed_extension
 
 admin_bp = Blueprint('admin', __name__)
 
@@ -71,15 +72,19 @@ def manage_candidates():
             
             if 'photo' in request.files:
                 file = request.files['photo']
-                if file and file.filename != '' and allowed_file(file.filename):
+                if file and file.filename != '' and allowed_extension(file.filename):
                     os.makedirs(UPLOAD_FOLDER, exist_ok=True)
                     ext = file.filename.rsplit('.', 1)[1].lower()
                     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
                     filename = f"candidate_{timestamp}.{ext}"
                     secure_name = secure_filename(filename)
-                    filepath = os.path.join(UPLOAD_FOLDER, secure_name)
-                    file.save(filepath)
-                    photo = secure_name
+                    # Guardar imagen redimensionada usando Pillow
+                    try:
+                        save_resized_image(file, UPLOAD_FOLDER, filename=secure_name)
+                        photo = secure_name
+                    except Exception as e:
+                        flash(f'Error al procesar la imagen: {e}', 'error')
+                        return redirect(request.url)
 
             candidate_model.create_candidate(
                 name=name,
@@ -236,15 +241,18 @@ def edit_candidate(candidate_id):
             
             if 'photo' in request.files:
                 file = request.files['photo']
-                if file and file.filename != '' and allowed_file(file.filename):
+                if file and file.filename != '' and allowed_extension(file.filename):
                     os.makedirs(UPLOAD_FOLDER, exist_ok=True)
                     ext = file.filename.rsplit('.', 1)[1].lower()
                     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
                     filename = f"candidate_{timestamp}.{ext}"
                     secure_name = secure_filename(filename)
-                    filepath = os.path.join(UPLOAD_FOLDER, secure_name)
-                    file.save(filepath)
-                    photo = secure_name
+                    try:
+                        save_resized_image(file, UPLOAD_FOLDER, filename=secure_name)
+                        photo = secure_name
+                    except Exception as e:
+                        flash(f'Error al procesar la imagen: {e}', 'error')
+                        return redirect(request.url)
             
             candidate_model.update_candidate(
                 candidate_id=candidate_id,

@@ -1,0 +1,55 @@
+# Entorno virtual
+venv/
+ENV/
+env/
+
+# Caché de Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Distribuciones
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Variables de entorno
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Base de datos local
+*.db
+*.sqlite
+
+# Logs
+*.log
+
+# Archivos temporales
+*.tmp
+.DS_Store
+
+# Carpetas de media
+static/images/candidates/*
+!static/images/candidates/.gitkeep

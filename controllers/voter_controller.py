@@ -34,8 +34,38 @@ def vote(party_id):
     
     # Verificar si el partido está activo
     party = party_model.get_party_by_id(party_id)
-    if not party or datetime.now() < party['fecha_inicio'] or datetime.now() > party['fecha_fin']:
-        flash('Esta elección no está disponible actualmente', 'error')
+    # Depuración: imprimir el objeto party para entender su contenido/tipos
+    try:
+        print(f"DEBUG: party for id={party_id}: {party}")
+    except Exception:
+        pass
+
+    # Comprobar existencia primero
+    if not party:
+        flash('La elección solicitada no existe (puede haber sido eliminada)', 'error')
+        return redirect(url_for('voter.dashboard'))
+
+    # Asegurar que las fechas existen y son comparables
+    inicio = party.get('fecha_inicio')
+    fin = party.get('fecha_fin')
+    now = datetime.now()
+
+    # Validar tipos
+    if inicio is None or fin is None:
+        flash('La configuración de fechas de la elección es inválida', 'error')
+        return redirect(url_for('voter.dashboard'))
+
+    try:
+        if now < inicio:
+            flash('La elección todavía no ha comenzado', 'error')
+            return redirect(url_for('voter.dashboard'))
+        if now > fin:
+            flash('La elección ya ha finalizado', 'error')
+            return redirect(url_for('voter.dashboard'))
+    except TypeError:
+        # En caso de tipos incompatibles (todavía), mostrar info para depuración
+        flash('Error al comparar fechas de la elección (tipos inválidos)', 'error')
+        print(f"TypeError comparing dates: inicio={inicio} ({type(inicio)}), fin={fin} ({type(fin)}), now={now}")
         return redirect(url_for('voter.dashboard'))
     
     candidates = candidate_model.get_candidates_by_party(party_id)
