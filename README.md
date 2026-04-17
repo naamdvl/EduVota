@@ -10,7 +10,6 @@ Sistema web desarrollado en **Flask** para gestionar procesos de votación en en
 
 ## ✨ Características
 
-- 🔐 **Autenticación segura** con contraseñas hasheadas usando bcrypt
 - 👥 **Gestión de candidatos** - Crear, editar y eliminar candidatos con imágenes
 - 🎭 **Gestión de partidos** - Administrar partidos políticos
 - 🗳️ **Sistema de votación** - Interfaz intuitiva para votantes
@@ -23,7 +22,6 @@ Sistema web desarrollado en **Flask** para gestionar procesos de votación en en
 - **Backend**: Flask (Python)
 - **Frontend**: HTML, Tailwind CSS, JavaScript
 - **Base de datos**: MySQL
-- **Autenticación**: bcrypt
 - **Otros**: Pillow (procesamiento de imágenes)
 
 ## 📦 Requisitos Previos
